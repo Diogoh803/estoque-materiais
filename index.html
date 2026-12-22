@@ -121,7 +121,7 @@ ol{padding-left:20px;margin:0 0 14px}li{margin-bottom:5px}
       <button class="bt" data-acao="config">Conexão com o GitHub</button>
     </div>
   </div>
-  <input id="busca" type="search" placeholder="Buscar por código, descrição ou local" aria-label="Buscar material">
+  <input id="busca" type="search" placeholder="Pesquisar por código ou produto" aria-label="Pesquisar por código ou produto" autocomplete="off">
 </div></header>
 
 <div class="pendente" id="pendente" hidden><div class="larg">
@@ -239,9 +239,11 @@ const registrar=ls=>ls.forEach(l=>{if(!dados.locais.some(x=>norm(x)===norm(l)))d
 function filtrados(){
   const t=norm($("#busca").value).split(" ").filter(Boolean);
   return dados.materiais.filter(m=>{
-    if(aba==="-"&&m.locais.length)return false;
-    if(aba.startsWith("l:")&&!m.locais.some(l=>norm(l)===aba.slice(2)))return false;
-    if(!t.length)return true;
+    if(!t.length){
+      if(aba==="-"&&m.locais.length)return false;
+      if(aba.startsWith("l:")&&!m.locais.some(l=>norm(l)===aba.slice(2)))return false;
+      return true;
+    }
     const x=norm([m.codigo,m.descricao,...m.locais].join(" "));return t.every(p=>x.includes(p));
   }).sort((a,b)=>ordem.d*(ordem.c==="quantidade"?a.quantidade-b.quantidade:ordena(a[ordem.c],b[ordem.c])));
 }
@@ -259,14 +261,14 @@ function desenhar(){
 }
 function corpo(){
   const f=filtrados(), busca=$("#busca").value.trim();
-  const nome=aba==="*"?"Todos os materiais":aba==="-"?"Materiais sem local":locais().find(l=>norm(l)===aba.slice(2));
+  const nome=busca?`${f.length} ${f.length===1?"resultado":"resultados"} em todo o estoque`:aba==="*"?"Todos os materiais":aba==="-"?"Materiais sem local":locais().find(l=>norm(l)===aba.slice(2));
   $("#barra").innerHTML=sel.size
     ?`<h2>${sel.size} ${sel.size===1?"selecionado":"selecionados"}</h2><button class="bt forte" data-acao="localLote">Definir local de uso</button><button class="bt perigo" data-acao="excluirLote">Excluir</button><button class="bt" data-acao="limparSel">Limpar seleção</button>`
-    :`<h2>${esc(nome)}</h2>${aba.startsWith("l:")?'<button class="bt" data-acao="editarLocal">Editar local</button>':""}${f.length?'<button class="bt" data-acao="exportar">Baixar em Excel</button>':""}`;
+    :`<h2>${esc(nome)}</h2>${busca?'<button class="bt" data-acao="limparBusca">Limpar busca</button>':""}${aba.startsWith("l:")&&!busca?'<button class="bt" data-acao="editarLocal">Editar local</button>':""}${f.length?'<button class="bt" data-acao="exportar">Baixar em Excel</button>':""}`;
   if(!dados.materiais.length){
     $("#corpo").innerHTML=`<div class="vazio-tela"><h3>Comece pela sua planilha</h3><p>Importe a planilha com os materiais e as quantidades. Depois marque onde cada um é usado, e cada local ganha a própria aba.</p><button class="bt forte" data-acao="importar">Importar planilha</button></div>`;return;
   }
-  if(!f.length){$("#corpo").innerHTML=`<div class="vazio-tela"><h3>Nenhum material aqui</h3><p>${busca?"A busca não encontrou nada nesta aba. Confira o texto ou procure na aba Todos.":"Na aba Todos, selecione os materiais e use Definir local de uso para trazê-los para cá."}</p></div>`;return}
+  if(!f.length){$("#corpo").innerHTML=`<div class="vazio-tela"><h3>${busca?"Nada encontrado":"Nenhum material aqui"}</h3><p>${busca?`Nenhum material do estoque tem “${esc(busca)}” no código, na descrição ou no local. Se ele está na sua planilha, importe a planilha de novo e confira o resumo antes de confirmar.`:"Na aba Todos, selecione os materiais e use Definir local de uso para trazê-los para cá."}</p></div>`;return}
   const vis=f.slice(0,limite), th=(c,n,k="")=>`<th class="${k}" aria-sort="${ordem.c===c?(ordem.d>0?"ascending":"descending"):"none"}"><button data-ordem="${c}">${n}${ordem.c===c?(ordem.d>0?" ▲":" ▼"):""}</button></th>`;
   $("#corpo").innerHTML=`<table><thead><tr><th class="cx"><input type="checkbox" id="todos" aria-label="Selecionar todos desta lista" ${f.every(m=>sel.has(m.id))?"checked":""}></th>${th("codigo","Código")}${th("descricao","Descrição")}${th("quantidade","Quantidade","qt")}<th>Local de uso</th><th class="ed"></th></tr></thead><tbody>`+
   vis.map(m=>`<tr data-id="${esc(m.id)}" class="${sel.has(m.id)?"sel":""}"><td class="cx"><input type="checkbox" class="um" aria-label="Selecionar ${esc(m.descricao||m.codigo)}" ${sel.has(m.id)?"checked":""}></td><td class="cod">${esc(m.codigo)}</td><td class="desc">${esc(m.descricao)}</td><td class="qt ${m.quantidade<=0?"zero":""}">${fmt(m.quantidade)}<small>${esc(m.unidade)}</small></td><td class="lo"><button class="locais ${m.locais.length?"":"vazio"}" data-acao="localUm">${m.locais.length?esc(m.locais.join(", ")):"Definir local"}</button></td><td class="ed"><button data-acao="editar" aria-label="Editar ${esc(m.descricao||m.codigo)}">Editar</button></td></tr>`).join("")+
@@ -414,12 +416,13 @@ function telaImportar(nome,wb){
     if(col.quantidade<0||(col.codigo<0&&col.descricao<0)){res.innerHTML='<span class="msg-erro">Indique a coluna da quantidade e a do código ou da descrição.</span>';return}
     const T=(l,k)=>col[k]<0?"":String(textos[l]?.[col[k]]??"").replace(/\s+/g," ").trim();
     const cod=l=>{if(col.codigo<0)return"";const b=brutas[l]?.[col.codigo],t=T(l,"codigo");return typeof b==="number"&&!/^\d+$/.test(t)?String(b):t};
-    const g=new Map(),ruins=[];let repet=0;
+    const g=new Map(),ruins=[];let repet=0,vazias=0;
     for(let l=cab+1;l<brutas.length;l++){
       const codigo=cod(l),descricao=T(l,"descricao");
       if(!codigo&&!descricao)continue;
       if(/^(sub)?total\b/.test(norm(codigo||descricao)))continue;
-      const q=numero(brutas[l][col.quantidade]);if(q===null){ruins.push(l+1);continue}
+      const bq=brutas[l][col.quantidade];let q=numero(bq);
+      if(q===null){if(String(bq??"").trim()===""||String(bq).trim()==="-"){q=0;vazias++}else{ruins.push((codigo||descricao)+" (linha "+(l+1)+")");continue}}
       const k=codigo?"c:"+norm(codigo):"d:"+norm(descricao), ls=partir(T(l,"local")), e=g.get(k);
       if(e){e.soma+=q;e.ls.push(...ls);repet++}else g.set(k,{codigo,descricao,unidade:T(l,"unidade"),soma:q,ls});
     }
@@ -438,7 +441,8 @@ function telaImportar(nome,wb){
     res.innerHTML=itens.length?`<strong>${novos} ${novos===1?"material novo":"materiais novos"}, ${alt} com quantidade alterada</strong>`+
       (fora>0?`<br>${fora} do site não ${fora===1?"está":"estão"} nesta planilha e ${fora===1?"fica":"ficam"} como ${fora===1?"está":"estão"}.`:"")+
       (repet?`<br>${repet} ${repet===1?"linha repetida foi somada":"linhas repetidas foram somadas"} ao mesmo material.`:"")+
-      (ruins.length?`<br><span class="msg-erro">Linhas sem quantidade válida, que não serão importadas: ${ruins.slice(0,12).join(", ")}${ruins.length>12?" e mais "+(ruins.length-12):""}.</span>`:"")
+      (vazias?`<br>${vazias} ${vazias===1?"material está":"materiais estão"} com a quantidade vazia e ${vazias===1?"entra":"entram"} com quantidade 0.`:"")+
+      (ruins.length?`<br><span class="msg-erro">Quantidade que não é número, estes não serão importados: ${esc(ruins.slice(0,12).join(", "))}${ruins.length>12?" e mais "+(ruins.length-12):""}.</span>`:"")
       :'<span class="msg-erro">Nenhum material encontrado. Confira a linha dos títulos e as colunas.</span>';
     if(itens.length)pre.innerHTML=`<table><tr><th>Código</th><th>Descrição</th><th class="qt">No site</th><th class="qt">Vai ficar</th></tr>${itens.slice(0,40).map(i=>`<tr><td>${esc(i.codigo)}</td><td>${esc(i.descricao)}</td><td class="qt" style="font:inherit">${i.alvo?fmt(i.alvo.quantidade):"Novo"}</td><td class="qt" style="font:inherit">${fmt(i.q)}</td></tr>`).join("")}</table>`;
   }
@@ -458,7 +462,7 @@ const acoes={
   descartar:()=>{if(confirm("Descartar tudo o que mudou desde o último salvamento?")){gravar("rascunho",null);carregar()}},
   novoLocal:()=>telaNomeLocal(), editarLocal:()=>telaNomeLocal(locais().find(l=>norm(l)===aba.slice(2))),
   localUm:id=>telaLocal(new Set([id])), localLote:()=>telaLocal(sel), editar:id=>telaMaterial(dados.materiais.find(m=>m.id===id)),
-  limparSel:()=>{sel.clear();corpo()}, mais:()=>{limite+=PAG;corpo()},
+  limparSel:()=>{sel.clear();corpo()}, limparBusca:()=>{$("#busca").value="";limite=PAG;sel.clear();corpo();$("#busca").focus()}, mais:()=>{limite+=PAG;corpo()},
   excluirLote:()=>{if(confirm(`Excluir ${sel.size} do estoque?`)){dados.materiais=dados.materiais.filter(m=>!sel.has(m.id));sel.clear();mudou()}}
 };
 document.body.addEventListener("click",e=>{
