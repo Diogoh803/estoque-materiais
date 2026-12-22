@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Estoque de materiais</title>
+<style>
+:root{
+  --maquina:#1f4a3d; --maquina-esc:#143329; --chapa:#d5dfd8; --aba:#b9c9bf;
+  --papel:#fff; --tinta:#17251f; --tinta2:#4c6056; --linha:#dbe3dd; --amarelo:#f4c430; --erro:#a3261c;
+  --titulo:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;
+  --texto:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--chapa);color:var(--tinta);font:15px/1.45 var(--texto)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amarelo);outline-offset:1px;box-shadow:0 0 0 1px var(--tinta)}
+.larg{max-width:1180px;margin:0 auto;padding-inline:20px}
+
+header{background:var(--maquina);color:#fff}
+header .larg{padding-block:22px 26px}
+.topo{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+h1{font:600 30px/1.1 var(--titulo);margin:0}
+.situacao{margin:4px 0 0;color:#cfe0d7;font-size:14px}
+.acoes{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
+.bt{border:1px solid var(--aba);background:var(--papel);padding:8px 14px;border-radius:3px;min-height:40px}
+.bt:hover{background:#eef3ef}
+.bt.forte{background:var(--maquina);border-color:var(--maquina);color:#fff}
+.bt.forte:hover{background:var(--maquina-esc)}
+.bt.perigo{color:var(--erro);border-color:var(--erro)}
+header .bt{background:transparent;border-color:#7ea391;color:#fff}
+header .bt:hover{background:var(--maquina-esc)}
+header .bt.forte{background:#fff;color:var(--maquina-esc);border-color:#fff}
+header .bt.forte:hover{background:#e6eee9}
+#busca{width:100%;margin-top:18px;padding:12px 14px;border:0;border-radius:3px;background:#fff;font-size:17px}
+
+.pendente{background:var(--amarelo);position:sticky;top:0;z-index:5}
+.pendente .larg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:8px}
+.pendente span{margin-right:auto;font-weight:600}
+.pendente .bt{border-color:var(--tinta);background:transparent}
+.pendente .bt.forte{background:var(--tinta);border-color:var(--tinta)}
+
+main.larg{padding-block:22px 60px}
+.abas{display:flex;flex-wrap:wrap;gap:4px 3px;padding-left:10px}
+.aba{border:0;background:var(--aba);padding:9px 14px 8px;font:500 16px/1.2 var(--titulo);border-radius:7px 7px 0 0;max-width:260px;overflow-wrap:anywhere;text-align:left}
+.aba:hover{background:#c8d5cd}
+.aba[aria-selected=true]{background:var(--papel);padding-bottom:12px;margin-bottom:-4px}
+.aba b{font-weight:400;color:var(--tinta2);margin-left:5px}
+.aba.novo{background:none;color:var(--maquina);text-decoration:underline;text-underline-offset:3px}
+.ficha{background:var(--papel);border-radius:3px;position:relative}
+.barra{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--linha);min-height:69px}
+.barra h2{font:600 21px/1.2 var(--titulo);margin:0;margin-right:auto;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse}
+th{font-weight:600;text-align:left;color:var(--tinta2);font-size:14px;padding:9px 10px;border-bottom:1px solid var(--linha)}
+th button{border:0;background:none;padding:2px 0;font-weight:600}
+td{padding:8px 10px;border-bottom:1px solid var(--linha);vertical-align:middle}
+tr.sel td{background:#eef4f0}
+.cx{width:44px;padding-left:18px}.cx input{width:18px;height:18px;accent-color:var(--maquina);display:block}
+.cod{white-space:nowrap;color:var(--tinta2);font-variant-numeric:tabular-nums}
+.desc{overflow-wrap:anywhere}
+.qt{text-align:right;white-space:nowrap}
+td.qt{font:600 19px/1 var(--titulo);font-variant-numeric:tabular-nums}
+td.qt small{font:14px var(--texto);color:var(--tinta2);margin-left:4px}
+td.qt.zero{color:var(--erro)}
+.locais{border:1px solid transparent;background:none;text-align:left;padding:5px 8px;border-radius:3px;min-height:34px;overflow-wrap:anywhere}
+.locais:hover{border-color:var(--aba)}
+.locais.vazio{color:var(--maquina);text-decoration:underline;text-underline-offset:3px}
+.ed{width:80px;padding-right:18px;text-align:right}
+.ed button{border:0;background:none;color:var(--maquina);text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+.vazio-tela{padding:56px 24px;max-width:560px}
+.vazio-tela h3{font:600 24px/1.2 var(--titulo);margin:0 0 8px}
+.vazio-tela p{margin:0 0 18px}
+.mais{padding:14px 18px}
+
+dialog{border:0;border-radius:4px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);color:var(--tinta);background:var(--papel)}
+dialog.gr{width:min(820px,calc(100vw - 24px))}
+dialog::backdrop{background:rgba(20,51,41,.6)}
+dialog form{padding:22px 24px}
+dialog h2{font:600 23px/1.2 var(--titulo);margin:0 0 14px}
+dialog p{margin:0 0 12px}
+.cp{display:block;margin-bottom:12px;font-weight:600;min-width:0}
+.cp input,.cp select{display:block;width:100%;font-weight:400;margin-top:4px;padding:8px 10px;border:1px solid #8fa398;border-radius:3px;background:#fff;min-height:40px}
+.cp small{display:block;font-weight:400;color:var(--tinta2)}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 14px}
+.pe{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:18px}
+.pe .esq{margin-right:auto}
+.op{display:flex;gap:10px;padding:7px 0;align-items:flex-start}
+.op input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--maquina);flex:none}
+fieldset{border:0;padding:0;margin:0 0 12px;min-width:0}legend{font-weight:600;padding:0}
+.lista{max-height:260px;overflow:auto}
+.resumo{background:#eef4f0;padding:12px 14px;border-radius:3px;margin-bottom:12px}
+.resumo strong{font:600 19px var(--titulo)}
+.previa{overflow:auto;max-height:190px;border:1px solid var(--linha)}
+.previa td,.previa th{padding:5px 9px;font-size:14px}
+.msg-erro{color:var(--erro);font-weight:600}
+ol{padding-left:20px;margin:0 0 14px}li{margin-bottom:5px}
+#aviso{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:11px 18px;border-radius:3px;max-width:calc(100vw - 24px);z-index:9}
+
+@media(max-width:700px){
+  .larg{padding-inline:12px}.acoes{margin-left:0}h1{font-size:26px}
+  thead{display:none}
+  tbody tr{display:grid;grid-template-columns:40px 1fr auto;padding:10px 12px 8px 0;border-bottom:1px solid var(--linha)}
+  tr.sel{background:#eef4f0}
+  td{border:0;padding:1px 6px}
+  td.cx{grid-row:1/4;padding-left:12px;padding-top:4px}
+  td.cod{grid-column:2;grid-row:1}td.desc{grid-column:2;grid-row:2}td.qt{grid-column:3;grid-row:1/3;align-self:center}
+  td.lo{grid-column:2;grid-row:3;padding-left:0}td.ed{grid-column:3;grid-row:3;padding-right:6px}
+}
+</style>
+</head>
+<body>
+<header><div class="larg">
+  <div class="topo">
+    <div><h1>Estoque de materiais</h1><p class="situacao" id="situacao">Carregando estoque</p></div>
+    <div class="acoes">
+      <button class="bt forte" data-acao="importar">Importar planilha</button>
+      <button class="bt" data-acao="novo">Adicionar material</button>
+      <button class="bt" data-acao="config">Conexão com o GitHub</button>
+    </div>
+  </div>
+  <input id="busca" type="search" placeholder="Buscar por código, descrição ou local" aria-label="Buscar material">
+</div></header>
+
+<div class="pendente" id="pendente" hidden><div class="larg">
+  <span>Há alterações que ainda não foram salvas no site</span>
+  <button class="bt" data-acao="descartar">Descartar</button>
+  <button class="bt forte" data-acao="salvar" id="btSalvar">Salvar alterações</button>
+</div></div>
+
+<main class="larg">
+  <div class="abas" id="abas" role="tablist" aria-label="Locais de uso"></div>
+  <section class="ficha">
+    <div class="barra" id="barra"></div>
+    <div id="corpo"></div>
+  </section>
+</main>
+<input type="file" id="arquivo" accept=".xlsx,.xls,.xlsm,.csv" hidden>
+<dialog id="dlg"></dialog>
+<div id="aviso" role="status" hidden></div>
+
+<script src="xlsx.full.min.js"></script>
+<script>
+"use strict";
+const ARQ="estoque.json", PAG=300;
+const $=s=>document.querySelector(s), dlg=$("#dlg");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+const fmt=n=>new Intl.NumberFormat("pt-BR",{maximumFractionDigits:3}).format(n);
+const redondo=n=>Math.round(n*1000)/1000;
+const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const ordena=new Intl.Collator("pt-BR",{numeric:true,sensitivity:"base"}).compare;
+
+let dados=vazio(), base=null, sujo=false, aba="*", limite=PAG, sel=new Set(), ordem={c:"descricao",d:1}, erroCarga="";
+function vazio(){return{atualizadoEm:null,locais:[],materiais:[]}}
+
+/* armazenamento no navegador */
+const prefixo="estoque:"+location.pathname.replace(/index\.html$/,"")+":";
+const ler=k=>{try{return JSON.parse(localStorage.getItem(prefixo+k))}catch{return null}};
+const gravar=(k,v)=>{try{v===null?localStorage.removeItem(prefixo+k):localStorage.setItem(prefixo+k,JSON.stringify(v));return true}catch{return false}};
+
+/* GitHub */
+function repoDetectado(){
+  const m=location.hostname.match(/^(.+)\.github\.io$/); if(!m)return "";
+  const p=location.pathname.split("/").filter(x=>x&&x!=="index.html")[0];
+  return m[1]+"/"+(p||location.hostname);
+}
+const con=()=>ler("conexao");
+async function api(cam,op={}){
+  const c=con();
+  const r=await fetch("https://api.github.com/repos/"+c.repo+cam,{cache:"no-store",...op,headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+c.token}});
+  if(!r.ok){const e=new Error("HTTP "+r.status);e.status=r.status;throw e}
+  return r.json();
+}
+const b64=t=>{const b=new TextEncoder().encode(t);let s="";for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
+const deb64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+async function remoto(){
+  if(con()){
+    await api("");
+    let f;try{f=await api("/contents/"+ARQ)}catch(e){if(e.status===404)return{sha:null,d:vazio()};throw e}
+    const blob=await api("/git/blobs/"+f.sha);
+    return{sha:f.sha,d:limpar(JSON.parse(deb64(blob.content)))};
+  }
+  const r=await fetch(ARQ+"?t="+Date.now(),{cache:"no-store"});
+  if(r.status===404)return{sha:null,d:vazio()};
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  return{sha:null,d:limpar(await r.json())};
+}
+function limpar(d){
+  return{atualizadoEm:d.atualizadoEm||null,locais:(d.locais||[]).map(String),
+    materiais:(d.materiais||[]).map(m=>({id:m.id||novoId(),codigo:String(m.codigo??""),descricao:String(m.descricao??""),unidade:String(m.unidade??""),quantidade:Number(m.quantidade)||0,locais:(m.locais||[]).map(String)}))};
+}
+function erroGit(e){
+  if(e.status===401)return "O GitHub recusou o token. Ele pode ter vencido: gere outro e atualize a conexão.";
+  if(e.status===403)return "O token não tem permissão para gravar. Ele precisa de Contents com Read and write.";
+  if(e.status===404)return "Repositório não encontrado. Confira o nome e se o token dá acesso a ele.";
+  if(e.status===409||e.status===422)return "O estoque mudou no GitHub enquanto era salvo. Tente salvar de novo.";
+  return "Sem resposta do GitHub. Confira a internet e tente de novo. Suas alterações continuam neste navegador.";
+}
+async function carregar(){
+  erroCarga="";let r=null;
+  try{r=await remoto()}catch(e){erroCarga=location.protocol==="file:"?"":con()?erroGit(e):"Não foi possível ler o estoque salvo. Recarregue a página."}
+  const ras=ler("rascunho");
+  if(ras){dados=limpar(ras.dados);base=ras.base;sujo=true}
+  else{dados=r?r.d:vazio();base=dados.atualizadoEm;sujo=false}
+  sel.clear();desenhar();
+}
+function mudou(){
+  sujo=true;
+  if(!gravar("rascunho",{base,dados}))avisar("Este navegador não guardou o rascunho. Salve antes de fechar a página.");
+  desenhar();
+}
+async function salvar(){
+  if(!con()){telaConexao(true);return}
+  const b=$("#btSalvar");b.disabled=true;b.textContent="Salvando";
+  try{
+    const r=await remoto();
+    if(r.d.atualizadoEm!==base&&!confirm("O estoque foi alterado em outro computador ou por outra pessoa depois que você abriu esta página.\n\nOK: gravar a sua versão por cima.\nCancelar: manter como está para você conferir."))return;
+    const agora=new Date().toISOString(), envio={...dados,atualizadoEm:agora};
+    await api("/contents/"+ARQ,{method:"PUT",body:JSON.stringify({message:"Atualiza estoque",content:b64(JSON.stringify(envio,null,1)),...(r.sha?{sha:r.sha}:{})})});
+    dados.atualizadoEm=base=agora;sujo=false;erroCarga="";gravar("rascunho",null);
+    avisar("Alterações salvas. Quem abrir o link verá a atualização em alguns minutos.");
+  }catch(e){avisar(erroGit(e),9000)}
+  finally{b.disabled=false;b.textContent="Salvar alterações";desenhar()}
+}
+
+/* locais */
+const locais=()=>{const m=new Map();[...dados.locais,...dados.materiais.flatMap(x=>x.locais)].forEach(l=>{if(!m.has(norm(l)))m.set(norm(l),l)});return[...m.values()].sort(ordena)};
+const partir=t=>String(t??"").split(/[;,\n]/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);
+function canonicos(lista){
+  const atuais=new Map(locais().map(l=>[norm(l),l])),s=new Map();
+  lista.forEach(l=>s.set(norm(l),atuais.get(norm(l))||l));return[...s.values()];
+}
+const registrar=ls=>ls.forEach(l=>{if(!dados.locais.some(x=>norm(x)===norm(l)))dados.locais.push(l)});
+
+/* tela principal */
+function filtrados(){
+  const t=norm($("#busca").value).split(" ").filter(Boolean);
+  return dados.materiais.filter(m=>{
+    if(aba==="-"&&m.locais.length)return false;
+    if(aba.startsWith("l:")&&!m.locais.some(l=>norm(l)===aba.slice(2)))return false;
+    if(!t.length)return true;
+    const x=norm([m.codigo,m.descricao,...m.locais].join(" "));return t.every(p=>x.includes(p));
+  }).sort((a,b)=>ordem.d*(ordem.c==="quantidade"?a.quantidade-b.quantidade:ordena(a[ordem.c],b[ordem.c])));
+}
+function desenhar(){
+  const ls=locais(), cont=new Map();
+  dados.materiais.forEach(m=>m.locais.forEach(l=>cont.set(norm(l),(cont.get(norm(l))||0)+1)));
+  if(aba.startsWith("l:")&&!ls.some(l=>norm(l)===aba.slice(2)))aba="*";
+  const semLocal=dados.materiais.filter(m=>!m.locais.length).length;
+  if(aba==="-"&&!semLocal)aba="*";
+  const A=(id,nome,n)=>`<button class="aba" role="tab" aria-selected="${aba===id}" data-aba="${esc(id)}">${esc(nome)} <b>${n}</b></button>`;
+  $("#abas").innerHTML=A("*","Todos",dados.materiais.length)+ls.map(l=>A("l:"+norm(l),l,cont.get(norm(l))||0)).join("")+(semLocal?A("-","Sem local",semLocal):"")+`<button class="aba novo" data-acao="novoLocal">Novo local</button>`;
+  $("#pendente").hidden=!sujo;
+  $("#situacao").textContent=erroCarga||(dados.atualizadoEm?"Última atualização em "+new Date(dados.atualizadoEm).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"Nenhum estoque salvo ainda");
+  corpo();
+}
+function corpo(){
+  const f=filtrados(), busca=$("#busca").value.trim();
+  const nome=aba==="*"?"Todos os materiais":aba==="-"?"Materiais sem local":locais().find(l=>norm(l)===aba.slice(2));
+  $("#barra").innerHTML=sel.size
+    ?`<h2>${sel.size} ${sel.size===1?"selecionado":"selecionados"}</h2><button class="bt forte" data-acao="localLote">Definir local de uso</button><button class="bt perigo" data-acao="excluirLote">Excluir</button><button class="bt" data-acao="limparSel">Limpar seleção</button>`
+    :`<h2>${esc(nome)}</h2>${aba.startsWith("l:")?'<button class="bt" data-acao="editarLocal">Editar local</button>':""}${f.length?'<button class="bt" data-acao="exportar">Baixar em Excel</button>':""}`;
+  if(!dados.materiais.length){
+    $("#corpo").innerHTML=`<div class="vazio-tela"><h3>Comece pela sua planilha</h3><p>Importe a planilha com os materiais e as quantidades. Depois marque onde cada um é usado, e cada local ganha a própria aba.</p><button class="bt forte" data-acao="importar">Importar planilha</button></div>`;return;
+  }
+  if(!f.length){$("#corpo").innerHTML=`<div class="vazio-tela"><h3>Nenhum material aqui</h3><p>${busca?"A busca não encontrou nada nesta aba. Confira o texto ou procure na aba Todos.":"Na aba Todos, selecione os materiais e use Definir local de uso para trazê-los para cá."}</p></div>`;return}
+  const vis=f.slice(0,limite), th=(c,n,k="")=>`<th class="${k}" aria-sort="${ordem.c===c?(ordem.d>0?"ascending":"descending"):"none"}"><button data-ordem="${c}">${n}${ordem.c===c?(ordem.d>0?" ▲":" ▼"):""}</button></th>`;
+  $("#corpo").innerHTML=`<table><thead><tr><th class="cx"><input type="checkbox" id="todos" aria-label="Selecionar todos desta lista" ${f.every(m=>sel.has(m.id))?"checked":""}></th>${th("codigo","Código")}${th("descricao","Descrição")}${th("quantidade","Quantidade","qt")}<th>Local de uso</th><th class="ed"></th></tr></thead><tbody>`+
+  vis.map(m=>`<tr data-id="${esc(m.id)}" class="${sel.has(m.id)?"sel":""}"><td class="cx"><input type="checkbox" class="um" aria-label="Selecionar ${esc(m.descricao||m.codigo)}" ${sel.has(m.id)?"checked":""}></td><td class="cod">${esc(m.codigo)}</td><td class="desc">${esc(m.descricao)}</td><td class="qt ${m.quantidade<=0?"zero":""}">${fmt(m.quantidade)}<small>${esc(m.unidade)}</small></td><td class="lo"><button class="locais ${m.locais.length?"":"vazio"}" data-acao="localUm">${m.locais.length?esc(m.locais.join(", ")):"Definir local"}</button></td><td class="ed"><button data-acao="editar" aria-label="Editar ${esc(m.descricao||m.codigo)}">Editar</button></td></tr>`).join("")+
+  `</tbody></table>`+(f.length>limite?`<div class="mais"><button class="bt" data-acao="mais">Mostrar mais ${Math.min(PAG,f.length-limite)} de ${f.length-limite} restantes</button></div>`:"");
+}
+let tAviso;function avisar(t,ms=4500){const a=$("#aviso");a.textContent=t;a.hidden=false;clearTimeout(tAviso);tAviso=setTimeout(()=>a.hidden=true,ms)}
+
+/* janelas */
+function abrir(html,aoEnviar,grande){
+  dlg.className=grande?"gr":"";dlg.innerHTML=`<form method="dialog">${html}</form>`;
+  const f=dlg.querySelector("form");
+  f.onsubmit=e=>{e.preventDefault();if(aoEnviar(f)!==false)dlg.close()};
+  f.querySelectorAll("[data-fechar]").forEach(b=>b.onclick=()=>dlg.close());
+  if(!dlg.open)dlg.showModal();return f;
+}
+const caixas=marc=>locais().map(l=>`<label class="op"><input type="checkbox" name="local" value="${esc(l)}" ${marc.has(norm(l))?"checked":""}><span>${esc(l)}</span></label>`).join("");
+const marcados=f=>[...f.querySelectorAll("[name=local]:checked")].map(x=>x.value).concat(partir(f.novoLocal.value));
+const campoLocal=marc=>`<fieldset><legend>Onde é usado</legend><div class="lista">${caixas(marc)}</div></fieldset><label class="cp">Outro local<input name="novoLocal" autocomplete="off" placeholder="Digite o nome de um local novo"><small>Para mais de um, separe com vírgula.</small></label>`;
+const cancelar='<button type="button" class="bt" data-fechar>Cancelar</button>';
+
+function telaLocal(ids){
+  const ms=dados.materiais.filter(m=>ids.has(m.id));if(!ms.length)return;
+  const comuns=new Set(ms[0].locais.map(norm).filter(l=>ms.every(m=>m.locais.some(x=>norm(x)===l))));
+  const lote=ms.length>1;
+  abrir(`<h2>Local de uso</h2><p>${lote?ms.length+" materiais selecionados. Os locais marcados substituem os atuais de todos eles.":esc(ms[0].descricao||ms[0].codigo)}</p>${campoLocal(comuns)}<div class="pe">${cancelar}<button class="bt forte">Aplicar</button></div>`,f=>{
+    const ls=canonicos(marcados(f));registrar(ls);ms.forEach(m=>m.locais=[...ls]);sel.clear();mudou();
+  });
+}
+function telaMaterial(m){
+  const f=abrir(`<h2>${m?"Editar material":"Adicionar material"}</h2>
+  <div class="grade"><label class="cp">Código<input name="codigo" autocomplete="off" value="${esc(m?.codigo)}"></label><label class="cp">Unidade<input name="unidade" autocomplete="off" placeholder="UN, KG, M" value="${esc(m?.unidade)}"></label></div>
+  <label class="cp">Descrição<input name="descricao" autocomplete="off" required value="${esc(m?.descricao)}"></label>
+  <label class="cp">Quantidade<input name="quantidade" inputmode="decimal" autocomplete="off" required value="${m?String(m.quantidade).replace(".",","):""}"></label>
+  ${campoLocal(new Set((m?.locais||(aba.startsWith("l:")?[aba.slice(2)]:[])).map(norm)))}
+  <p class="msg-erro" id="erro" role="alert" hidden></p>
+  <div class="pe">${m?'<button type="button" class="bt perigo esq" id="exc">Excluir material</button>':""}${cancelar}<button class="bt forte">${m?"Aplicar":"Adicionar"}</button></div>`,f=>{
+    const falha=t=>{const e=f.querySelector("#erro");e.textContent=t;e.hidden=false;return false};
+    const q=numero(f.quantidade.value), codigo=f.codigo.value.trim(), descricao=f.descricao.value.trim();
+    if(!descricao)return falha("Preencha a descrição.");
+    if(q===null)return falha("Quantidade inválida. Use só números, por exemplo 12 ou 3,5.");
+    if(codigo&&dados.materiais.some(x=>x!==m&&norm(x.codigo)===norm(codigo)))return falha("Já existe um material com esse código.");
+    const ls=canonicos(marcados(f));registrar(ls);
+    const n={codigo,descricao,unidade:f.unidade.value.trim(),quantidade:redondo(q),locais:ls};
+    m?Object.assign(m,n):dados.materiais.push({id:novoId(),...n});mudou();
+  });
+  if(m)f.querySelector("#exc").onclick=()=>{if(confirm("Excluir este material do estoque?")){dados.materiais=dados.materiais.filter(x=>x!==m);sel.delete(m.id);dlg.close();mudou()}};
+}
+function telaNomeLocal(antigo){
+  const f=abrir(`<h2>${antigo?"Editar local":"Novo local"}</h2><label class="cp">Nome<input name="nome" required autocomplete="off" value="${esc(antigo)}"></label><div class="pe">${antigo?'<button type="button" class="bt perigo esq" id="exc">Excluir local</button>':""}${cancelar}<button class="bt forte">${antigo?"Renomear":"Criar local"}</button></div>`,f=>{
+    const n=partir(f.nome.value).join(" ");if(!n)return false;
+    if(antigo){
+      const troca=l=>norm(l)===norm(antigo)?n:l, unir=ls=>[...new Map(ls.map(troca).map(l=>[norm(l),l])).values()];
+      if(norm(n)!==norm(antigo)&&locais().some(l=>norm(l)===norm(n))&&!confirm("Já existe um local com esse nome. Juntar os dois?"))return false;
+      dados.locais=unir(dados.locais);dados.materiais.forEach(m=>m.locais=unir(m.locais));
+    }else registrar([n]);
+    aba="l:"+norm(n);mudou();
+  });
+  if(antigo)f.querySelector("#exc").onclick=()=>{
+    if(!confirm("Excluir este local? Os materiais continuam no estoque, só deixam de ter este local."))return;
+    const fora=l=>norm(l)!==norm(antigo);dados.locais=dados.locais.filter(fora);dados.materiais.forEach(m=>m.locais=m.locais.filter(fora));aba="*";dlg.close();mudou();
+  };
+}
+function telaConexao(depoisSalva){
+  const c=con();
+  const f=abrir(`<h2>Conexão com o GitHub</h2>
+  <p>Para salvar daqui, o site precisa de uma chave do GitHub, chamada token. Você faz isso uma vez em cada navegador que for editar. Para só consultar, não precisa.</p>
+  <ol><li>Abra a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">página de criação de token</a>.</li><li>Em Repository access, escolha Only select repositories e marque só o repositório deste site.</li><li>Em permissões do repositório, deixe Contents como Read and write.</li><li>Gere o token e cole abaixo.</li></ol>
+  <label class="cp">Repositório<input name="repo" required autocomplete="off" pattern="\\s*[\\w.\\-]+/[\\w.\\-]+\\s*" title="usuario/repositorio" placeholder="usuario/repositorio" value="${esc(c?.repo||repoDetectado())}"></label>
+  <label class="cp">Token<input name="token" type="password" autocomplete="off" ${c?'placeholder="Já conectado. Preencha só para trocar"':"required"}><small>Fica guardado só neste navegador. Não use em computador compartilhado.</small></label>
+  <div class="pe">${c?'<button type="button" class="bt perigo esq" id="sair">Desconectar</button>':'<button type="button" class="bt esq" id="bx">Baixar estoque.json</button>'}${cancelar}<button class="bt forte">${depoisSalva?"Conectar e salvar":"Conectar"}</button></div>`,f=>{
+    gravar("conexao",{repo:f.repo.value.trim(),token:f.token.value.trim()||c.token});
+    depoisSalva?salvar():carregar().then(()=>avisar(erroCarga||"Conectado ao GitHub.",erroCarga?9000:4500));
+  });
+  if(c)f.querySelector("#sair").onclick=()=>{gravar("conexao",null);dlg.close();avisar("Este navegador foi desconectado.")};
+  else f.querySelector("#bx").onclick=()=>{
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({...dados,atualizadoEm:new Date().toISOString()},null,1)],{type:"application/json"}));a.download=ARQ;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+}
+
+/* importação */
+function numero(v){
+  if(typeof v==="number")return isFinite(v)?v:null;
+  let t=String(v??"").replace(/[\s\u00a0]/g,"");if(!t)return null;
+  if(t.includes(","))t=t.lastIndexOf(",")>t.lastIndexOf(".")?t.replace(/\./g,"").replace(",","."):t.replace(/,/g,"");
+  else if(/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(t))t=t.replace(/\./g,"");
+  return /^-?\d*\.?\d+$/.test(t)?Number(t):null;
+}
+const CAMPOS={
+  codigo:["Código",[/^(cod|codigo)\b/,/\bcodigo\b/,/^(sku|ref|referencia|part number|pn)\b/]],
+  descricao:["Descrição",[/^desc/,/^(material|produto|item|nome|peca)$/,/descricao/,/^(material|produto|item|nome|peca)/]],
+  quantidade:["Quantidade",[/^(quantidade|qtde?|qt)\.?$/,/^(saldo|estoque)( atual| disponivel)?$/,/^(quant|qtd)/,/saldo/,/^estoque/]],
+  unidade:["Unidade",[/^(un|und|unid|unidade|um|u\.m\.?)\.?$/,/^unid/]],
+  local:["Local de uso",[/local de (uso|utilizacao|aplicacao)/,/^(aplicacao|utilizacao|onde|usado|utilizado|destino)/,/^(local|setor|area)$/]]
+};
+function acharColunas(linha){
+  const cs=linha.map(norm), r={}, usadas=new Set();
+  for(const k in CAMPOS){r[k]=-1;for(const re of CAMPOS[k][1]){const i=cs.findIndex((c,j)=>c&&!usadas.has(j)&&re.test(c));if(i>=0){r[k]=i;usadas.add(i);break}}}
+  return r;
+}
+async function lerArquivo(file){
+  if(typeof XLSX==="undefined"){avisar("Falta o arquivo xlsx.full.min.js ao lado do index.html.",9000);return}
+  let wb;
+  try{
+    const buf=await file.arrayBuffer();
+    if(/\.csv$/i.test(file.name)){let t;try{t=new TextDecoder("utf-8",{fatal:true}).decode(buf)}catch{t=new TextDecoder("windows-1252").decode(buf)}wb=XLSX.read(t,{type:"string",raw:true})}
+    else wb=XLSX.read(buf);
+  }catch{avisar("Não foi possível abrir este arquivo. Envie uma planilha .xlsx, .xls ou .csv sem senha.",9000);return}
+  telaImportar(file.name,wb);
+}
+function telaImportar(nome,wb){
+  let brutas=[],textos=[],cab=0,col={},plano=null;
+  const f=abrir(`<h2>Importar planilha</h2><p>${esc(nome)}</p>
+  <label class="cp" ${wb.SheetNames.length<2?"hidden":""}>Aba da planilha<select name="folha">${wb.SheetNames.map(n=>`<option>${esc(n)}</option>`).join("")}</select></label>
+  <div class="grade"><label class="cp">Linha dos títulos<input name="cab" type="number" min="1"></label>${Object.keys(CAMPOS).map(k=>`<label class="cp">${CAMPOS[k][0]}<select name="c_${k}"></select></label>`).join("")}</div>
+  <fieldset><legend>O que a quantidade da planilha representa</legend>
+  <label class="op"><input type="radio" name="modo" value="saldo" checked><span>Saldo atual: substitui a quantidade que está no site</span></label>
+  <label class="op"><input type="radio" name="modo" value="entrada"><span>Entrada: soma à quantidade que está no site</span></label></fieldset>
+  <div class="resumo" id="res" aria-live="polite"></div><div class="previa" id="pre"></div>
+  <div class="pe">${cancelar}<button class="bt forte" id="ok">Importar</button></div>`,()=>{
+    if(!plano?.itens.length)return false;
+    registrar(plano.itens.flatMap(i=>i.locais));
+    plano.itens.forEach(i=>{
+      if(i.alvo)Object.assign(i.alvo,{quantidade:i.q,descricao:i.descricao||i.alvo.descricao,unidade:i.unidade||i.alvo.unidade,locais:i.locais});
+      else dados.materiais.push({id:novoId(),codigo:i.codigo,descricao:i.descricao,unidade:i.unidade,quantidade:i.q,locais:i.locais});
+    });
+    aba="*";$("#busca").value="";sel.clear();mudou();avisar("Planilha importada. Confira e salve as alterações.");
+  },true);
+  function folha(){
+    const ws=wb.Sheets[f.folha.value];
+    brutas=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:"",blankrows:true});
+    textos=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:"",blankrows:true});
+    let melhor=0;cab=0;
+    for(let i=0;i<Math.min(30,textos.length);i++){const n=Object.values(acharColunas(textos[i])).filter(x=>x>=0).length;if(n>melhor){melhor=n;cab=i}}
+    f.cab.value=cab+1;titulos();
+  }
+  function titulos(){
+    cab=Math.max(0,(parseInt(f.cab.value)||1)-1);
+    const t=textos[cab]||[], larg=Math.max(0,...textos.slice(cab,cab+50).map(l=>l.length));col=acharColunas(t);
+    for(const k in CAMPOS)f["c_"+k].innerHTML=`<option value="-1">Não tem</option>`+Array.from({length:larg},(_,i)=>`<option value="${i}" ${col[k]===i?"selected":""}>${esc(t[i]||"Coluna "+XLSX.utils.encode_col(i))}</option>`).join("");
+    calcular();
+  }
+  function calcular(){
+    for(const k in CAMPOS)col[k]=Number(f["c_"+k].value);
+    const res=f.querySelector("#res"),pre=f.querySelector("#pre"),ok=f.querySelector("#ok");plano=null;ok.disabled=true;pre.innerHTML="";
+    if(col.quantidade<0||(col.codigo<0&&col.descricao<0)){res.innerHTML='<span class="msg-erro">Indique a coluna da quantidade e a do código ou da descrição.</span>';return}
+    const T=(l,k)=>col[k]<0?"":String(textos[l]?.[col[k]]??"").replace(/\s+/g," ").trim();
+    const cod=l=>{if(col.codigo<0)return"";const b=brutas[l]?.[col.codigo],t=T(l,"codigo");return typeof b==="number"&&!/^\d+$/.test(t)?String(b):t};
+    const g=new Map(),ruins=[];let repet=0;
+    for(let l=cab+1;l<brutas.length;l++){
+      const codigo=cod(l),descricao=T(l,"descricao");
+      if(!codigo&&!descricao)continue;
+      if(/^(sub)?total\b/.test(norm(codigo||descricao)))continue;
+      const q=numero(brutas[l][col.quantidade]);if(q===null){ruins.push(l+1);continue}
+      const k=codigo?"c:"+norm(codigo):"d:"+norm(descricao), ls=partir(T(l,"local")), e=g.get(k);
+      if(e){e.soma+=q;e.ls.push(...ls);repet++}else g.set(k,{codigo,descricao,unidade:T(l,"unidade"),soma:q,ls});
+    }
+    const porCod=new Map(),porDesc=new Map();
+    dados.materiais.forEach(m=>{if(m.codigo)porCod.set(norm(m.codigo),m);else porDesc.set(norm(m.descricao),m)});
+    if(col.codigo<0)dados.materiais.forEach(m=>{if(!porDesc.has(norm(m.descricao)))porDesc.set(norm(m.descricao),m)});
+    const soma=f.modo.value==="entrada";let novos=0,alt=0;
+    const itens=[...g.values()].map(e=>{
+      const alvo=e.codigo?porCod.get(norm(e.codigo)):porDesc.get(norm(e.descricao));
+      const q=redondo(soma&&alvo?alvo.quantidade+e.soma:e.soma), ls=canonicos([...(alvo?.locais||[]),...e.ls]);
+      if(!alvo)novos++;else if(alvo.quantidade!==q)alt++;
+      return{...e,alvo,q,locais:ls};
+    });
+    plano={itens};ok.disabled=!itens.length;
+    const fora=dados.materiais.length-(itens.length-novos);
+    res.innerHTML=itens.length?`<strong>${novos} ${novos===1?"material novo":"materiais novos"}, ${alt} com quantidade alterada</strong>`+
+      (fora>0?`<br>${fora} do site não ${fora===1?"está":"estão"} nesta planilha e ${fora===1?"fica":"ficam"} como ${fora===1?"está":"estão"}.`:"")+
+      (repet?`<br>${repet} ${repet===1?"linha repetida foi somada":"linhas repetidas foram somadas"} ao mesmo material.`:"")+
+      (ruins.length?`<br><span class="msg-erro">Linhas sem quantidade válida, que não serão importadas: ${ruins.slice(0,12).join(", ")}${ruins.length>12?" e mais "+(ruins.length-12):""}.</span>`:"")
+      :'<span class="msg-erro">Nenhum material encontrado. Confira a linha dos títulos e as colunas.</span>';
+    if(itens.length)pre.innerHTML=`<table><tr><th>Código</th><th>Descrição</th><th class="qt">No site</th><th class="qt">Vai ficar</th></tr>${itens.slice(0,40).map(i=>`<tr><td>${esc(i.codigo)}</td><td>${esc(i.descricao)}</td><td class="qt" style="font:inherit">${i.alvo?fmt(i.alvo.quantidade):"Novo"}</td><td class="qt" style="font:inherit">${fmt(i.q)}</td></tr>`).join("")}</table>`;
+  }
+  f.folha.onchange=folha;f.cab.onchange=titulos;
+  f.addEventListener("change",e=>{if(e.target.name.startsWith("c_")||e.target.name==="modo")calcular()});
+  folha();
+}
+function exportar(){
+  const ws=XLSX.utils.aoa_to_sheet([["Código","Descrição","Quantidade","Unidade","Local de uso"],...filtrados().map(m=>[m.codigo,m.descricao,m.quantidade,m.unidade,m.locais.join("; ")])]);
+  ws["!cols"]=[14,50,12,10,34].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Estoque");XLSX.writeFile(wb,"estoque.xlsx");
+}
+
+/* eventos */
+const acoes={
+  importar:()=>$("#arquivo").click(), novo:()=>telaMaterial(), config:()=>telaConexao(), salvar, exportar,
+  descartar:()=>{if(confirm("Descartar tudo o que mudou desde o último salvamento?")){gravar("rascunho",null);carregar()}},
+  novoLocal:()=>telaNomeLocal(), editarLocal:()=>telaNomeLocal(locais().find(l=>norm(l)===aba.slice(2))),
+  localUm:id=>telaLocal(new Set([id])), localLote:()=>telaLocal(sel), editar:id=>telaMaterial(dados.materiais.find(m=>m.id===id)),
+  limparSel:()=>{sel.clear();corpo()}, mais:()=>{limite+=PAG;corpo()},
+  excluirLote:()=>{if(confirm(`Excluir ${sel.size} do estoque?`)){dados.materiais=dados.materiais.filter(m=>!sel.has(m.id));sel.clear();mudou()}}
+};
+document.body.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||dlg.contains(b))return;
+  if(b.dataset.acao)acoes[b.dataset.acao](b.closest("tr")?.dataset.id);
+  else if(b.dataset.aba){aba=b.dataset.aba;limite=PAG;sel.clear();desenhar();document.querySelector('.aba[aria-selected=true]')?.focus()}
+  else if(b.dataset.ordem){const c=b.dataset.ordem;ordem={c,d:ordem.c===c?-ordem.d:1};corpo()}
+});
+$("#corpo").addEventListener("change",e=>{
+  if(e.target.id==="todos"){sel.clear();if(e.target.checked)filtrados().forEach(m=>sel.add(m.id))}
+  else if(e.target.classList.contains("um")){const id=e.target.closest("tr").dataset.id;e.target.checked?sel.add(id):sel.delete(id)}
+  corpo();
+});
+$("#busca").addEventListener("input",()=>{limite=PAG;sel.clear();corpo()});
+$("#arquivo").addEventListener("change",e=>{const a=e.target.files[0];e.target.value="";if(a)lerArquivo(a)});
+carregar();
+</script>
+</body>
+</html>
