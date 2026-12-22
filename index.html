@@ -263,11 +263,9 @@ const registrar=ls=>ls.forEach(l=>{if(!dados.locais.some(x=>norm(x)===norm(l)))d
 function filtrados(){
   const t=norm($("#busca").value).split(" ").filter(Boolean);
   return dados.materiais.filter(m=>{
-    if(!t.length){
-      if(aba==="-"&&m.locais.length)return false;
-      if(aba.startsWith("l:")&&!m.locais.some(l=>norm(l)===aba.slice(2)))return false;
-      return true;
-    }
+    if(aba==="-"&&m.locais.length)return false;
+    if(aba.startsWith("l:")&&!m.locais.some(l=>norm(l)===aba.slice(2)))return false;
+    if(!t.length)return true;
     const x=norm([m.codigo,m.descricao,...m.locais].join(" "));return t.every(p=>x.includes(p));
   }).sort((a,b)=>ordem.d*(ordem.c==="quantidade"?a.quantidade-b.quantidade:ordena(a[ordem.c],b[ordem.c])));
 }
@@ -287,14 +285,16 @@ function desenhar(){
 }
 function corpo(){
   const f=filtrados(), busca=$("#busca").value.trim();
-  const nome=busca?`${f.length} ${f.length===1?"resultado":"resultados"} em todo o estoque`:aba==="*"?"Todos os materiais":aba==="-"?"Materiais sem local":locais().find(l=>norm(l)===aba.slice(2));
+  const nomeAba=aba==="*"?"Todos os materiais":aba==="-"?"Materiais sem local":locais().find(l=>norm(l)===aba.slice(2));
+  const ondeAba=aba==="*"?"todo o estoque":aba==="-"?"Sem local":nomeAba;
+  const nome=busca?`${f.length} ${f.length===1?"resultado":"resultados"} em ${ondeAba}`:nomeAba;
   $("#barra").innerHTML=sel.size
     ?`<h2>${sel.size} ${sel.size===1?"selecionado":"selecionados"}</h2><button class="bt forte" data-acao="localLote">Definir local de uso</button><button class="bt perigo" data-acao="excluirLote">Excluir</button><button class="bt" data-acao="limparSel">Limpar seleção</button>`
-    :`<h2>${esc(nome)}</h2>${busca?'<button class="bt" data-acao="limparBusca">Limpar busca</button>':""}${aba.startsWith("l:")&&!busca?'<button class="bt" data-acao="editarLocal">Editar local</button>':""}${f.length?'<button class="bt" data-acao="exportar">Baixar em Excel</button>':""}`;
+    :`<h2>${esc(nome)}</h2>${busca?'<button class="bt" data-acao="limparBusca">Limpar busca</button>':""}${aba.startsWith("l:")?'<button class="bt" data-acao="editarLocal">Editar local</button>':""}${f.length?'<button class="bt" data-acao="exportar">Baixar em Excel</button>':""}`;
   if(!dados.materiais.length){
     $("#corpo").innerHTML=`<div class="vazio-tela"><h3>Comece pela sua planilha</h3><p>Importe a planilha com os materiais e as quantidades. Depois marque onde cada um é usado, e cada local ganha a própria aba.</p><button class="bt forte" data-acao="importar">Importar planilha</button></div>`;return;
   }
-  if(!f.length){$("#corpo").innerHTML=`<div class="vazio-tela"><h3>${busca?"Nada encontrado":"Nenhum material aqui"}</h3><p>${busca?`Nenhum material do estoque tem “${esc(busca)}” no código, na descrição ou no local. Se ele está na sua planilha, importe a planilha de novo e confira o resumo antes de confirmar.`:"Na aba Todos, selecione os materiais e use Definir local de uso para trazê-los para cá."}</p></div>`;return}
+  if(!f.length){$("#corpo").innerHTML=`<div class="vazio-tela"><h3>${busca?"Nada encontrado":"Nenhum material aqui"}</h3><p>${busca?`${aba==="*"?`Nenhum material do estoque tem “${esc(busca)}” no código, na descrição ou no local. Se ele está na sua planilha, importe a planilha de novo e confira o resumo antes de confirmar.`:`Nenhum material desta aba tem “${esc(busca)}”. Para procurar no estoque inteiro, abra a aba Todos.`}`:"Na aba Todos, selecione os materiais e use Definir local de uso para trazê-los para cá."}</p></div>`;return}
   const vis=f.slice(0,limite), th=(c,n,k="")=>`<th class="${k}" aria-sort="${ordem.c===c?(ordem.d>0?"ascending":"descending"):"none"}"><button data-ordem="${c}">${n}${ordem.c===c?(ordem.d>0?" ▲":" ▼"):""}</button></th>`;
   $("#corpo").innerHTML=`<table><thead><tr><th class="cx"><input type="checkbox" id="todos" aria-label="Selecionar todos desta lista" ${f.every(m=>sel.has(m.id))?"checked":""}></th>${th("codigo","Código")}${th("descricao","Descrição")}${th("quantidade","Quantidade","qt")}<th>Local de uso</th><th class="ed"></th></tr></thead><tbody>`+
   vis.map(m=>`<tr data-id="${esc(m.id)}" class="${sel.has(m.id)?"sel":""}"><td class="cx"><input type="checkbox" class="um" aria-label="Selecionar ${esc(m.descricao||m.codigo)}" ${sel.has(m.id)?"checked":""}></td><td class="cod">${esc(m.codigo)}</td><td class="desc">${esc(m.descricao)}</td><td class="qt ${m.quantidade<=0?"zero":""}">${fmt(m.quantidade)}<small>${esc(m.unidade)}</small></td><td class="lo"><button class="locais ${m.locais.length?"":"vazio"}" data-acao="localUm">${m.locais.length?esc(m.locais.join(", ")):"Definir local"}</button></td><td class="ed"><button data-acao="editar" aria-label="Editar ${esc(m.descricao||m.codigo)}">Editar</button></td></tr>`).join("")+
