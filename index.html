@@ -7,122 +7,144 @@
 <title>Estoque de materiais</title>
 <style>
 :root{
-  --maquina:#1f4a3d; --maquina-esc:#143329; --chapa:#d5dfd8; --aba:#b9c9bf;
-  --papel:#fff; --tinta:#17251f; --tinta2:#4c6056; --linha:#dbe3dd; --amarelo:#f4c430; --erro:#a3261c;
-  --titulo:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;
+  --verm:#c4161c; --verm-esc:#9a0f14; --verm-fundo:#fdf0f0; --verm-linha:#f6d3d4;
+  --papel:#fff; --fundo:#f5f4f4; --tinta:#1f1a1a; --tinta2:#6e6464; --linha:#ece8e8; --erro:#c4161c; --foco:#ffc83d;
   --texto:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --titulo:"Segoe UI Semibold","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --sombra:0 1px 2px rgba(60,20,20,.06),0 10px 30px rgba(60,20,20,.06);
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--chapa);color:var(--tinta);font:15px/1.45 var(--texto)}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:15px/1.45 var(--texto)}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--amarelo);outline-offset:1px;box-shadow:0 0 0 1px var(--tinta)}
-.larg{max-width:1180px;margin:0 auto;padding-inline:20px}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.larg{max-width:1200px;margin:0 auto;padding-inline:24px}
 
-header{background:var(--maquina);color:#fff}
-header .larg{padding-block:22px 26px}
-.topo{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
-h1{font:600 30px/1.1 var(--titulo);margin:0}
-.situacao{margin:4px 0 0;color:#cfe0d7;font-size:14px}
+header{background:var(--verm);color:#fff;background-image:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.08))}
+header .larg{padding-block:26px 30px}
+.topo{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:center}
+.marca{display:flex;gap:14px;align-items:center}
+.selo{width:46px;height:46px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none}
+.selo svg{width:26px;height:26px}
+h1{font:700 28px/1.1 var(--titulo);margin:0;letter-spacing:-.01em}
+.situacao{margin:4px 0 0;color:#ffdcdc;font-size:14px}
 .acoes{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
-.bt{border:1px solid var(--aba);background:var(--papel);padding:8px 14px;border-radius:3px;min-height:40px}
-.bt:hover{background:#eef3ef}
-.bt.forte{background:var(--maquina);border-color:var(--maquina);color:#fff}
-.bt.forte:hover{background:var(--maquina-esc)}
-.bt.perigo{color:var(--erro);border-color:var(--erro)}
-header .bt{background:transparent;border-color:#7ea391;color:#fff}
-header .bt:hover{background:var(--maquina-esc)}
-header .bt.forte{background:#fff;color:var(--maquina-esc);border-color:#fff}
-header .bt.forte:hover{background:#e6eee9}
-#busca{width:100%;margin-top:18px;padding:12px 14px;border:0;border-radius:3px;background:#fff;color:var(--tinta);font-size:17px}
-#busca::placeholder{color:var(--tinta2);opacity:1}
+.bt{border:1px solid var(--linha);background:var(--papel);padding:8px 16px;border-radius:8px;min-height:40px;font-weight:600}
+.bt:hover{background:#faf6f6;border-color:#dcd4d4}
+.bt.forte{background:var(--verm);border-color:var(--verm);color:#fff}
+.bt.forte:hover{background:var(--verm-esc);border-color:var(--verm-esc)}
+.bt.perigo{color:var(--erro);border-color:var(--verm-linha)}
+.bt.perigo:hover{background:var(--verm-fundo)}
+header .bt{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.45);color:#fff}
+header .bt:hover{background:rgba(255,255,255,.22)}
+header .bt.forte{background:#fff;color:var(--verm);border-color:#fff}
+header .bt.forte:hover{background:#ffeeee}
+.pesquisa{position:relative;margin-top:22px}
+.pesquisa svg{position:absolute;left:16px;top:50%;width:20px;height:20px;transform:translateY(-50%);color:var(--tinta2);pointer-events:none}
+#busca{width:100%;padding:14px 16px 14px 46px;border:0;border-radius:12px;background:#fff;color:var(--tinta);font-size:17px;box-shadow:0 6px 20px rgba(70,0,0,.18)}
+#busca::placeholder{color:#8d8383;opacity:1}
+.numeros{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:20px}
+.numeros div{display:flex;flex-direction:column}
+.numeros b{font:700 24px/1.1 var(--titulo);font-variant-numeric:tabular-nums}
+.numeros span{font-size:13px;color:#ffdcdc}
 
-.pendente{background:var(--amarelo);position:sticky;top:0;z-index:5}
-.pendente .larg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:8px}
+.pendente{background:var(--tinta);color:#fff;position:sticky;top:0;z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.pendente .larg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:10px}
 .pendente span{margin-right:auto;font-weight:600}
-.pendente .bt{border-color:var(--tinta);background:transparent}
-.pendente .bt.forte{background:var(--tinta);border-color:var(--tinta)}
+.pendente .bt{background:transparent;border-color:rgba(255,255,255,.4);color:#fff}
+.pendente .bt.forte{background:var(--verm);border-color:var(--verm)}
 
-main.larg{padding-block:22px 60px}
-.abas{display:flex;flex-wrap:wrap;gap:4px 3px;padding-left:10px}
-.aba{border:0;background:var(--aba);padding:9px 14px 8px;font:500 16px/1.2 var(--titulo);border-radius:7px 7px 0 0;max-width:260px;overflow-wrap:anywhere;text-align:left}
-.aba:hover{background:#c8d5cd}
-.aba[aria-selected=true]{background:var(--papel);padding-bottom:12px;margin-bottom:-4px}
-.aba b{font-weight:400;color:var(--tinta2);margin-left:5px}
-.aba.novo{background:none;color:var(--maquina);text-decoration:underline;text-underline-offset:3px}
-.ficha{background:var(--papel);border-radius:3px;position:relative}
-.barra{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--linha);min-height:69px}
-.barra h2{font:600 21px/1.2 var(--titulo);margin:0;margin-right:auto;overflow-wrap:anywhere}
+main.larg{padding-block:26px 60px}
+.abas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.aba{border:1px solid var(--linha);background:var(--papel);padding:8px 16px;font-weight:600;border-radius:999px;max-width:280px;overflow-wrap:anywhere;text-align:left;color:var(--tinta)}
+.aba:hover{border-color:var(--verm-linha);background:var(--verm-fundo)}
+.aba[aria-selected=true]{background:var(--verm);border-color:var(--verm);color:#fff}
+.aba b{font-weight:500;color:var(--tinta2);margin-left:6px;font-variant-numeric:tabular-nums}
+.aba[aria-selected=true] b{color:#ffdcdc}
+.aba.novo{border-style:dashed;color:var(--verm);background:transparent}
+.ficha{background:var(--papel);border-radius:14px;box-shadow:var(--sombra);overflow:hidden}
+.barra{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--linha);min-height:72px}
+.barra h2{font:700 20px/1.2 var(--titulo);margin:0;margin-right:auto;overflow-wrap:anywhere}
 table{width:100%;border-collapse:collapse}
-th{font-weight:600;text-align:left;color:var(--tinta2);font-size:14px;padding:9px 10px;border-bottom:1px solid var(--linha)}
-th button{border:0;background:none;padding:2px 0;font-weight:600}
-td{padding:8px 10px;border-bottom:1px solid var(--linha);vertical-align:middle}
-tr.sel td{background:#eef4f0}
-.cx{width:44px;padding-left:18px}.cx input{width:18px;height:18px;accent-color:var(--maquina);display:block}
-.cod{white-space:nowrap;color:var(--tinta2);font-variant-numeric:tabular-nums}
-.desc{overflow-wrap:anywhere}
+th{font-weight:600;text-align:left;color:var(--tinta2);font-size:13px;padding:10px 12px;border-bottom:1px solid var(--linha);background:#fbfafa}
+th button{border:0;background:none;padding:2px 0;font-weight:600;color:inherit}
+th[aria-sort=ascending] button,th[aria-sort=descending] button{color:var(--verm)}
+td{padding:10px 12px;border-bottom:1px solid var(--linha);vertical-align:middle}
+tbody tr:hover td{background:#fdf8f8}
+tr.sel td,tbody tr.sel:hover td{background:var(--verm-fundo)}
+.cx{width:46px;padding-left:20px}.cx input{width:18px;height:18px;accent-color:var(--verm);display:block}
+.cod{white-space:nowrap;color:var(--tinta2);font-variant-numeric:tabular-nums;font-size:14px}
+.desc{overflow-wrap:anywhere;font-weight:500}
 .qt{text-align:right;white-space:nowrap}
-td.qt{font:600 19px/1 var(--titulo);font-variant-numeric:tabular-nums}
-td.qt small{font:14px var(--texto);color:var(--tinta2);margin-left:4px}
-td.qt.zero{color:var(--erro)}
-.locais{border:1px solid transparent;background:none;text-align:left;padding:5px 8px;border-radius:3px;min-height:34px;overflow-wrap:anywhere}
-.locais:hover{border-color:var(--aba)}
-.locais.vazio{color:var(--maquina);text-decoration:underline;text-underline-offset:3px}
-.ed{width:80px;padding-right:18px;text-align:right}
-.ed button{border:0;background:none;color:var(--maquina);text-decoration:underline;text-underline-offset:3px;padding:6px 0}
-.vazio-tela{padding:56px 24px;max-width:560px}
-.vazio-tela h3{font:600 24px/1.2 var(--titulo);margin:0 0 8px}
-.vazio-tela p{margin:0 0 18px}
-.mais{padding:14px 18px}
+td.qt{font:700 18px/1 var(--titulo);font-variant-numeric:tabular-nums}
+td.qt small{font:13px var(--texto);color:var(--tinta2);margin-left:4px}
+td.qt.zero{color:var(--verm)}
+.locais{border:1px solid transparent;background:none;text-align:left;padding:5px 10px;border-radius:999px;min-height:32px;overflow-wrap:anywhere;font-size:14px}
+.locais:not(.vazio){background:#f4f1f1}
+.locais:hover{border-color:var(--verm-linha)}
+.locais.vazio{color:var(--verm);text-decoration:underline;text-underline-offset:3px}
+.ed{width:84px;padding-right:20px;text-align:right}
+.ed button{border:0;background:none;color:var(--verm);font-weight:600;padding:6px 0}
+.ed button:hover{text-decoration:underline;text-underline-offset:3px}
+.vazio-tela{padding:56px 28px;max-width:580px}
+.vazio-tela h3{font:700 22px/1.2 var(--titulo);margin:0 0 8px}
+.vazio-tela p{margin:0 0 18px;color:var(--tinta2)}
+.mais{padding:16px 20px}
 
-dialog{border:0;border-radius:4px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);color:var(--tinta);background:var(--papel)}
-dialog.gr{width:min(820px,calc(100vw - 24px))}
-dialog::backdrop{background:rgba(20,51,41,.6)}
-dialog form{padding:22px 24px}
-dialog h2{font:600 23px/1.2 var(--titulo);margin:0 0 14px}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);color:var(--tinta);background:var(--papel);box-shadow:0 24px 60px rgba(0,0,0,.25)}
+dialog.gr{width:min(840px,calc(100vw - 24px))}
+dialog::backdrop{background:rgba(40,10,10,.55)}
+dialog form{padding:24px 26px}
+dialog h2{font:700 22px/1.2 var(--titulo);margin:0 0 14px}
 dialog p{margin:0 0 12px}
+dialog a{color:var(--verm)}
 .cp{display:block;margin-bottom:12px;font-weight:600;min-width:0}
-.cp input,.cp select{display:block;width:100%;font-weight:400;margin-top:4px;padding:8px 10px;border:1px solid #8fa398;border-radius:3px;background:#fff;min-height:40px}
+.cp input,.cp select{display:block;width:100%;font-weight:400;margin-top:4px;padding:9px 12px;border:1px solid #d9d1d1;border-radius:8px;background:#fff;min-height:42px}
+.cp input:focus,.cp select:focus{border-color:var(--verm)}
 .cp small{display:block;font-weight:400;color:var(--tinta2)}
 .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 14px}
 .pe{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:18px}
 .pe .esq{margin-right:auto}
 .op{display:flex;gap:10px;padding:7px 0;align-items:flex-start}
-.op input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--maquina);flex:none}
+.op input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--verm);flex:none}
 fieldset{border:0;padding:0;margin:0 0 12px;min-width:0}legend{font-weight:600;padding:0}
 .lista{max-height:260px;overflow:auto}
-.resumo{background:#eef4f0;padding:12px 14px;border-radius:3px;margin-bottom:12px}
-.resumo strong{font:600 19px var(--titulo)}
-.previa{overflow:auto;max-height:190px;border:1px solid var(--linha)}
-.previa td,.previa th{padding:5px 9px;font-size:14px}
+.resumo{background:var(--verm-fundo);padding:12px 14px;border-radius:10px;margin-bottom:12px}
+.resumo strong{font:700 18px var(--titulo)}
+.previa{overflow:auto;max-height:190px;border:1px solid var(--linha);border-radius:10px}
+.previa td,.previa th{padding:6px 10px;font-size:14px}
 .msg-erro{color:var(--erro);font-weight:600}
 ol{padding-left:20px;margin:0 0 14px}li{margin-bottom:5px}
-#aviso{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:11px 18px;border-radius:3px;max-width:calc(100vw - 24px);z-index:9}
+#aviso{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:12px 18px;border-radius:10px;max-width:calc(100vw - 24px);z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 
 @media(max-width:700px){
-  .larg{padding-inline:12px}.acoes{margin-left:0}h1{font-size:26px}
+  .larg{padding-inline:12px}.acoes{margin-left:0}h1{font-size:24px}.numeros{gap:8px 24px}.numeros b{font-size:20px}
   thead{display:none}
-  tbody tr{display:grid;grid-template-columns:40px 1fr auto;padding:10px 12px 8px 0;border-bottom:1px solid var(--linha)}
-  tr.sel{background:#eef4f0}
+  tbody tr{display:grid;grid-template-columns:40px 1fr auto;padding:12px 12px 10px 0;border-bottom:1px solid var(--linha)}
+  tbody tr:hover td{background:none}
+  tr.sel{background:var(--verm-fundo)}tr.sel td{background:none}
   td{border:0;padding:1px 6px}
   td.cx{grid-row:1/4;padding-left:12px;padding-top:4px}
   td.cod{grid-column:2;grid-row:1}td.desc{grid-column:2;grid-row:2}td.qt{grid-column:3;grid-row:1/3;align-self:center}
-  td.lo{grid-column:2;grid-row:3;padding-left:0}td.ed{grid-column:3;grid-row:3;padding-right:6px}
+  td.lo{grid-column:2;grid-row:3;padding-left:0;padding-top:4px}td.ed{grid-column:3;grid-row:3;padding-right:6px}
 }
 </style>
 </head>
 <body>
 <header><div class="larg">
   <div class="topo">
-    <div><h1>Estoque de materiais</h1><p class="situacao" id="situacao">Carregando estoque</p></div>
+    <div class="marca"><div class="selo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#c4161c" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5 3.5 7v10L12 21.5 20.5 17V7z"/><path d="M3.5 7 12 11.5 20.5 7M12 11.5v10"/></svg></div>
+    <div><h1>Estoque de materiais</h1><p class="situacao" id="situacao">Carregando estoque</p></div></div>
     <div class="acoes">
       <button class="bt forte" data-acao="importar">Importar planilha</button>
       <button class="bt" data-acao="novo">Adicionar material</button>
       <button class="bt" data-acao="config">Conexão com o GitHub</button>
     </div>
   </div>
-  <input id="busca" type="search" placeholder="Pesquisar por código ou produto" aria-label="Pesquisar por código ou produto" autocomplete="off">
+  <div class="pesquisa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  <input id="busca" type="search" placeholder="Pesquisar por código ou produto" aria-label="Pesquisar por código ou produto" autocomplete="off"></div>
+  <div class="numeros" id="numeros"></div>
 </div></header>
 
 <div class="pendente" id="pendente" hidden><div class="larg">
@@ -257,6 +279,8 @@ function desenhar(){
   const A=(id,nome,n)=>`<button class="aba" role="tab" aria-selected="${aba===id}" data-aba="${esc(id)}">${esc(nome)} <b>${n}</b></button>`;
   $("#abas").innerHTML=A("*","Todos",dados.materiais.length)+ls.map(l=>A("l:"+norm(l),l,cont.get(norm(l))||0)).join("")+(semLocal?A("-","Sem local",semLocal):"")+`<button class="aba novo" data-acao="novoLocal">Novo local</button>`;
   $("#pendente").hidden=!sujo;
+  const zer=dados.materiais.filter(m=>m.quantidade<=0).length,nf=n=>n.toLocaleString("pt-BR");
+  $("#numeros").innerHTML=dados.materiais.length?`<div><b>${nf(dados.materiais.length)}</b><span>materiais</span></div><div><b>${nf(dados.materiais.length-zer)}</b><span>com saldo</span></div><div><b>${nf(zer)}</b><span>sem saldo</span></div><div><b>${nf(ls.length)}</b><span>${ls.length===1?"local de uso":"locais de uso"}</span></div>`:"";
   $("#situacao").textContent=erroCarga||(dados.atualizadoEm?"Última atualização em "+new Date(dados.atualizadoEm).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"Nenhum estoque salvo ainda");
   corpo();
 }
