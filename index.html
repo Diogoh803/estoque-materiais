@@ -104,6 +104,12 @@ td.qt.zero{color:var(--verm);text-shadow:0 0 12px rgba(255,45,69,.5)}
 .ed{width:84px;padding-right:22px;text-align:right}
 .ed button{border:0;background:none;color:var(--azul);font-weight:600;padding:6px 0}
 .ed button:hover{color:#fff;text-shadow:0 0 10px rgba(124,200,255,.7)}
+td.qc{width:130px}td.jus{min-width:240px}
+.in-qc,.in-jus{width:100%;padding:7px 10px;border:1px solid var(--linha2);border-radius:8px;background:rgba(5,10,22,.7);color:var(--tinta);min-height:36px}
+.in-qc{text-align:right;font:600 15px var(--mono)}
+.in-qc:focus,.in-jus:focus{outline:none;border-color:var(--azul);box-shadow:var(--brilho-a)}
+.in-qc[aria-invalid=true]{border-color:var(--verm);box-shadow:var(--brilho-v)}
+.in-qc::placeholder,.in-jus::placeholder{color:#5f7392}
 .vazio-tela{padding:60px 30px;max-width:600px}
 .vazio-tela h3{font:600 22px/1.2 var(--titulo);margin:0 0 8px}
 .vazio-tela p{margin:0 0 18px;color:var(--tinta2)}
@@ -148,7 +154,8 @@ ol{padding-left:20px;margin:0 0 14px}li{margin-bottom:5px}
   td{border:0;padding:1px 6px}
   td.cx{grid-row:1/4;padding-left:12px;padding-top:4px}
   td.cod{grid-column:2;grid-row:1}td.desc{grid-column:2;grid-row:2}td.qt{grid-column:3;grid-row:1/3;align-self:center}
-  td.lo{grid-column:2;grid-row:3;padding-left:0;padding-top:6px}td.ed{grid-column:3;grid-row:3;padding-right:6px}
+  td.lo{grid-column:2;grid-row:3;padding-left:0;padding-top:6px}
+  td.qc{grid-column:2;grid-row:3;width:auto;padding:6px 6px 0 0}td.jus{grid-column:2/4;grid-row:4;min-width:0;padding:6px 6px 0 0}td.ed{grid-column:3;grid-row:3;padding-right:6px}
 }
 </style>
 </head>
@@ -234,7 +241,7 @@ async function remoto(){
 }
 function limpar(d){
   return{atualizadoEm:d.atualizadoEm||null,locais:(d.locais||[]).map(String),
-    materiais:(d.materiais||[]).map(m=>({id:m.id||novoId(),codigo:String(m.codigo??""),descricao:String(m.descricao??""),unidade:String(m.unidade??""),quantidade:Number(m.quantidade)||0,locais:(m.locais||[]).map(String)}))};
+    materiais:(d.materiais||[]).map(m=>({id:m.id||novoId(),codigo:String(m.codigo??""),descricao:String(m.descricao??""),unidade:String(m.unidade??""),quantidade:Number(m.quantidade)||0,locais:(m.locais||[]).map(String),comprar:m.comprar==null||m.comprar===""||!isFinite(Number(m.comprar))?null:Number(m.comprar),justificativa:String(m.justificativa??"")}))};
 }
 function erroGit(e){
   if(e.status===401)return "O GitHub recusou o token. Ele pode ter vencido: gere outro e atualize a conexão.";
@@ -251,11 +258,14 @@ async function carregar(){
   else{dados=r?r.d:vazio();base=dados.atualizadoEm;sujo=false}
   sel.clear();desenhar();
 }
-function mudou(){
+function mudou(semRedesenhar){
   sujo=true;
   if(!gravar("rascunho",{base,dados}))avisar("Este navegador não guardou o rascunho. Salve antes de fechar a página.");
+  if(semRedesenhar){$("#pendente").hidden=false;return}
   desenhar();
 }
+const ehCompra=l=>/\bcompra(r|s)?\b/.test(norm(l));
+const temCompra=m=>m.locais.some(ehCompra);
 async function salvar(){
   if(!con()){telaConexao(true);return}
   const b=$("#btSalvar");b.disabled=true;b.textContent="Salvando";
@@ -287,7 +297,7 @@ function filtrados(){
     if(aba.startsWith("l:")&&!m.locais.some(l=>norm(l)===aba.slice(2)))return false;
     if(!t.length)return true;
     const x=norm([m.codigo,m.descricao,...m.locais].join(" "));return t.every(p=>x.includes(p));
-  }).sort((a,b)=>ordem.d*(ordem.c==="quantidade"?a.quantidade-b.quantidade:ordena(a[ordem.c],b[ordem.c])));
+  }).sort((a,b)=>ordem.d*(ordem.c==="quantidade"?a.quantidade-b.quantidade:ordem.c==="comprar"?(a.comprar??-1)-(b.comprar??-1):ordena(a[ordem.c],b[ordem.c])));
 }
 function desenhar(){
   const ls=locais(), cont=new Map();
@@ -315,9 +325,10 @@ function corpo(){
     $("#corpo").innerHTML=`<div class="vazio-tela"><h3>Comece pela sua planilha</h3><p>Importe a planilha com os materiais e as quantidades. Depois marque onde cada um é usado, e cada local ganha a própria aba.</p><button class="bt forte" data-acao="importar">Importar planilha</button></div>`;return;
   }
   if(!f.length){$("#corpo").innerHTML=`<div class="vazio-tela"><h3>${busca?"Nada encontrado":"Nenhum material aqui"}</h3><p>${busca?`${aba==="*"?`Nenhum material do estoque tem “${esc(busca)}” no código, na descrição ou no local. Se ele está na sua planilha, importe a planilha de novo e confira o resumo antes de confirmar.`:`Nenhum material desta aba tem “${esc(busca)}”. Para procurar no estoque inteiro, abra a aba Todos.`}`:"Na aba Todos, selecione os materiais e use Definir local de uso para trazê-los para cá."}</p></div>`;return}
+  const compra=aba.startsWith("l:")&&ehCompra(aba.slice(2));
   const vis=f.slice(0,limite), th=(c,n,k="")=>`<th class="${k}" aria-sort="${ordem.c===c?(ordem.d>0?"ascending":"descending"):"none"}"><button data-ordem="${c}">${n}${ordem.c===c?(ordem.d>0?" ▲":" ▼"):""}</button></th>`;
-  $("#corpo").innerHTML=`<table><thead><tr><th class="cx"><input type="checkbox" id="todos" aria-label="Selecionar todos desta lista" ${f.every(m=>sel.has(m.id))?"checked":""}></th>${th("codigo","Código")}${th("descricao","Descrição")}${th("quantidade","Quantidade","qt")}<th>Local de uso</th><th class="ed"></th></tr></thead><tbody>`+
-  vis.map(m=>`<tr data-id="${esc(m.id)}" class="${sel.has(m.id)?"sel":""}"><td class="cx"><input type="checkbox" class="um" aria-label="Selecionar ${esc(m.descricao||m.codigo)}" ${sel.has(m.id)?"checked":""}></td><td class="cod">${esc(m.codigo)}</td><td class="desc">${esc(m.descricao)}</td><td class="qt ${m.quantidade<=0?"zero":""}">${fmt(m.quantidade)}<small>${esc(m.unidade)}</small></td><td class="lo"><button class="locais ${m.locais.length?"":"vazio"}" data-acao="localUm">${m.locais.length?esc(m.locais.join(", ")):"Definir local"}</button></td><td class="ed"><button data-acao="editar" aria-label="Editar ${esc(m.descricao||m.codigo)}">Editar</button></td></tr>`).join("")+
+  $("#corpo").innerHTML=`<table><thead><tr><th class="cx"><input type="checkbox" id="todos" aria-label="Selecionar todos desta lista" ${f.every(m=>sel.has(m.id))?"checked":""}></th>${th("codigo","Código")}${th("descricao","Descrição")}${th("quantidade",compra?"Saldo":"Quantidade","qt")}${compra?th("comprar","Qtd. a comprar","qt")+"<th>Justificativa de compra</th>":"<th>Local de uso</th>"}<th class="ed"></th></tr></thead><tbody>`+
+  vis.map(m=>`<tr data-id="${esc(m.id)}" class="${sel.has(m.id)?"sel":""}"><td class="cx"><input type="checkbox" class="um" aria-label="Selecionar ${esc(m.descricao||m.codigo)}" ${sel.has(m.id)?"checked":""}></td><td class="cod">${esc(m.codigo)}</td><td class="desc">${esc(m.descricao)}</td><td class="qt ${m.quantidade<=0?"zero":""}">${fmt(m.quantidade)}<small>${esc(m.unidade)}</small></td>${compra?`<td class="qc"><input class="in-qc" inputmode="decimal" autocomplete="off" aria-label="Quantidade a comprar de ${esc(m.codigo)}" placeholder="—" value="${m.comprar==null?"":esc(fmt(m.comprar))}"></td><td class="jus"><input class="in-jus" autocomplete="off" maxlength="300" aria-label="Justificativa de compra de ${esc(m.codigo)}" placeholder="Por que comprar?" value="${esc(m.justificativa||"")}"></td>`:`<td class="lo"><button class="locais ${m.locais.length?"":"vazio"}" data-acao="localUm">${m.locais.length?esc(m.locais.join(", ")):"Definir local"}</button></td>`}<td class="ed"><button data-acao="editar" aria-label="Editar ${esc(m.descricao||m.codigo)}">Editar</button></td></tr>`).join("")+
   `</tbody></table>`+(f.length>limite?`<div class="mais"><button class="bt" data-acao="mais">Mostrar mais ${Math.min(PAG,f.length-limite)} de ${f.length-limite} restantes</button></div>`:"");
 }
 let tAviso;function avisar(t,ms=4500){const a=$("#aviso");a.textContent=t;a.hidden=false;clearTimeout(tAviso);tAviso=setTimeout(()=>a.hidden=true,ms)}
@@ -349,6 +360,8 @@ function telaMaterial(m){
   <label class="cp">Descrição<input name="descricao" autocomplete="off" required value="${esc(m?.descricao)}"></label>
   <label class="cp">Quantidade<input name="quantidade" inputmode="decimal" autocomplete="off" required value="${m?String(m.quantidade).replace(".",","):""}"></label>
   ${campoLocal(new Set((m?.locais||(aba.startsWith("l:")?[aba.slice(2)]:[])).map(norm)))}
+  <div class="compra-campos" ${(m&&temCompra(m))||(aba.startsWith("l:")&&ehCompra(aba.slice(2)))?"":"hidden"}><div class="grade"><label class="cp">Qtd. a comprar<input name="comprar" inputmode="decimal" autocomplete="off" value="${m?.comprar==null?"":String(m.comprar).replace(".",",")}"></label></div>
+  <label class="cp">Justificativa de compra<input name="justificativa" autocomplete="off" maxlength="300" value="${esc(m?.justificativa)}"><small>Aparece nas abas de compra.</small></label></div>
   <p class="msg-erro" id="erro" role="alert" hidden></p>
   <div class="pe">${m?'<button type="button" class="bt perigo esq" id="exc">Excluir material</button>':""}${cancelar}<button class="bt forte">${m?"Aplicar":"Adicionar"}</button></div>`,f=>{
     const falha=t=>{const e=f.querySelector("#erro");e.textContent=t;e.hidden=false;return false};
@@ -357,7 +370,9 @@ function telaMaterial(m){
     if(q===null)return falha("Quantidade inválida. Use só números, por exemplo 12 ou 3,5.");
     if(codigo&&dados.materiais.some(x=>x!==m&&norm(x.codigo)===norm(codigo)))return falha("Já existe um material com esse código.");
     const ls=canonicos(marcados(f));registrar(ls);
-    const n={codigo,descricao,unidade:f.unidade.value.trim(),quantidade:redondo(q),locais:ls};
+    const tc=f.comprar.value.trim(),qc=tc?numero(tc):null;
+    if(tc&&(qc===null||qc<0))return falha("Quantidade a comprar inválida. Use só números, por exemplo 10 ou 2,5.");
+    const n={codigo,descricao,unidade:f.unidade.value.trim(),quantidade:redondo(q),locais:ls,comprar:qc===null?null:redondo(qc),justificativa:f.justificativa.value.trim()};
     m?Object.assign(m,n):dados.materiais.push({id:novoId(),...n});mudou();
   });
   if(m)f.querySelector("#exc").onclick=()=>{if(confirm("Excluir este material do estoque?")){dados.materiais=dados.materiais.filter(x=>x!==m);sel.delete(m.id);dlg.close();mudou()}};
@@ -497,7 +512,7 @@ function telaImportar(nome,wb){
   folha();
 }
 function exportar(){
-  const ws=XLSX.utils.aoa_to_sheet([["Código","Descrição","Quantidade","Unidade","Local de uso"],...filtrados().map(m=>[m.codigo,m.descricao,m.quantidade,m.unidade,m.locais.join("; ")])]);
+  const ws=XLSX.utils.aoa_to_sheet([["Código","Descrição","Quantidade","Unidade","Local de uso","Qtd. a comprar","Justificativa de compra"],...filtrados().map(m=>[m.codigo,m.descricao,m.quantidade,m.unidade,m.locais.join("; "),m.comprar??"",m.justificativa||""])]);
   ws["!cols"]=[14,50,12,10,34].map(w=>({wch:w}));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Estoque");XLSX.writeFile(wb,"estoque.xlsx");
 }
@@ -518,6 +533,13 @@ document.body.addEventListener("click",e=>{
   else if(b.dataset.ordem){const c=b.dataset.ordem;ordem={c,d:ordem.c===c?-ordem.d:1};corpo()}
 });
 $("#corpo").addEventListener("change",e=>{
+  const tr=e.target.closest("tr"), mat=tr&&dados.materiais.find(x=>x.id===tr.dataset.id);
+  if(mat&&e.target.classList.contains("in-qc")){
+    const t=e.target.value.trim(),q=t?numero(t):null;
+    if(t&&(q===null||q<0)){e.target.setAttribute("aria-invalid","true");avisar("Quantidade a comprar inválida. Use só números, por exemplo 10 ou 2,5.");return}
+    e.target.removeAttribute("aria-invalid");mat.comprar=q===null?null:redondo(q);e.target.value=q===null?"":fmt(mat.comprar);mudou(true);return;
+  }
+  if(mat&&e.target.classList.contains("in-jus")){mat.justificativa=e.target.value.trim();mudou(true);return}
   if(e.target.id==="todos"){sel.clear();if(e.target.checked)filtrados().forEach(m=>sel.add(m.id))}
   else if(e.target.classList.contains("um")){const id=e.target.closest("tr").dataset.id;e.target.checked?sel.add(id):sel.delete(id)}
   corpo();
