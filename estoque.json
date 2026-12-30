@@ -1,10 +1,12 @@
 {
- "atualizadoEm": "2026-12-30T12:36:35.069Z",
+ "atualizadoEm": "2026-12-30T17:29:06.194Z",
  "locais": [
   "AG",
   "Bico valvulado TGM",
   "Bico valvulado Husky (U1000)",
-  "COMPRAR"
+  "COMPRAR",
+  "Comprar - Itens críticos do polimento",
+  "Comprar - Itens críticos Torno"
  ],
  "materiais": [
   {
@@ -18475,7 +18477,8 @@
    "unidade": "UN",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -18485,7 +18488,8 @@
    "unidade": "UN",
    "quantidade": 7,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -18495,7 +18499,8 @@
    "unidade": "UN",
    "quantidade": 7,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -18505,7 +18510,8 @@
    "unidade": "UN",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -18515,7 +18521,8 @@
    "unidade": "UN",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -93927,7 +93934,8 @@
    "unidade": "FL",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -93967,7 +93975,8 @@
    "unidade": "UN",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -94007,7 +94016,8 @@
    "unidade": "UN",
    "quantidade": 10,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -94077,7 +94087,8 @@
    "unidade": "FL",
    "quantidade": 3,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -94107,7 +94118,8 @@
    "unidade": "UN",
    "quantidade": 3,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -94137,7 +94149,8 @@
    "unidade": "UN",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -94157,7 +94170,8 @@
    "unidade": "UN",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -94217,7 +94231,8 @@
    "unidade": "UN",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -94437,7 +94452,8 @@
    "unidade": "UN",
    "quantidade": 4,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -94467,7 +94483,8 @@
    "unidade": "UN",
    "quantidade": 4,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -94487,7 +94504,8 @@
    "unidade": "UN",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -94507,7 +94525,8 @@
    "unidade": "UN",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -94527,7 +94546,8 @@
    "unidade": "UN",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -94547,7 +94567,8 @@
    "unidade": "UN",
    "quantidade": 8,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -94567,7 +94588,8 @@
    "unidade": "UN",
    "quantidade": 10,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -116327,7 +116349,8 @@
    "unidade": "UN",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos Torno"
    ]
   },
   {
@@ -116647,7 +116670,8 @@
    "unidade": "UN",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -116657,7 +116681,8 @@
    "unidade": "UN",
    "quantidade": 2,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -116667,7 +116692,8 @@
    "unidade": "UN",
    "quantidade": 1,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -116677,7 +116703,8 @@
    "unidade": "UN",
    "quantidade": 4,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -116687,7 +116714,8 @@
    "unidade": "UN",
    "quantidade": 1,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -116697,7 +116725,8 @@
    "unidade": "UN",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -116707,7 +116736,8 @@
    "unidade": "UN",
    "quantidade": 1,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos do polimento"
    ]
   },
   {
@@ -117067,7 +117097,8 @@
    "unidade": "PC",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos Torno"
    ]
   },
   {
@@ -117077,7 +117108,8 @@
    "unidade": "PC",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos Torno"
    ]
   },
   {
@@ -117267,7 +117299,8 @@
    "unidade": "UN",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos Torno"
    ]
   },
   {
@@ -117277,7 +117310,8 @@
    "unidade": "UN",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos Torno"
    ]
   },
   {
@@ -117287,7 +117321,8 @@
    "unidade": "UN",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos Torno"
    ]
   },
   {
@@ -117297,7 +117332,8 @@
    "unidade": "UN",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos Torno"
    ]
   },
   {
@@ -117307,7 +117343,8 @@
    "unidade": "UN",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos Torno"
    ]
   },
   {
@@ -117397,7 +117434,8 @@
    "unidade": "UN",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos Torno"
    ]
   },
   {
@@ -117447,7 +117485,8 @@
    "unidade": "PC",
    "quantidade": 10,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos Torno"
    ]
   },
   {
@@ -117487,7 +117526,8 @@
    "unidade": "PC",
    "quantidade": 10,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos Torno"
    ]
   },
   {
@@ -117497,7 +117537,8 @@
    "unidade": "PC",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos Torno"
    ]
   },
   {
@@ -117537,7 +117578,8 @@
    "unidade": "PC",
    "quantidade": 0,
    "locais": [
-    "AG"
+    "AG",
+    "Comprar - Itens críticos Torno"
    ]
   },
   {
